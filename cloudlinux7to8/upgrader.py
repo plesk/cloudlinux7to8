@@ -169,7 +169,7 @@ class CloudLinux7to8Upgrader(DistUpgrader):
                 common_actions.HandlePleskFirewallService(),
             ],
             "Handle packages and services": [
-                custom_actions.FixOsVendorPhpFpmConfiguration(),
+                common_actions.FixOsVendorPhpFpmConfiguration(),
                 common_actions.RebundleRubyApplications(),
                 common_actions.ReinstallPhpmyadminPleskComponents(),
                 common_actions.ReinstallRoundcubePleskComponents(),
