@@ -195,7 +195,12 @@ class CloudLinux7to8Upgrader(DistUpgrader):
                 common_actions.StartPleskBasicServices(),
             ],
             "Remove conflicting packages": [
-                custom_actions.RemovingPleskConflictPackages(),
+                common_actions.RemovingPleskConflictPackages([
+                    "openssl11-libs",
+                    "python36-PyYAML",
+                    "GeoIP",
+                    "psa-mod_proxy",
+                ]),
                 custom_actions.RemoveClnClientPackages(options.state_dir),
                 custom_actions.RemovePleskOutdatedPackages(),
             ],
