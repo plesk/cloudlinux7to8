@@ -175,7 +175,7 @@ class CloudLinux7to8Upgrader(DistUpgrader):
                 common_actions.ReinstallRoundcubePleskComponents(),
                 custom_actions.ReinstallConflictPackages(options.state_dir),
                 custom_actions.ReinstallMariadbConflictPackages(options.state_dir),
-                custom_actions.ReinstallPerlCpanModules(options.state_dir),
+                common_actions.ReinstallPerlCpanModules("cloudlinux7to8", options.state_dir),
                 common_actions.DisableSuspiciousKernelModules(),
                 common_actions.HandleUpdatedSpamassassinConfig(),
                 common_actions.DisableSelinuxDuringUpgrade(),
@@ -301,7 +301,7 @@ class CloudLinux7to8Upgrader(DistUpgrader):
         else:
             checks.append(custom_actions.AssertPostgresLocaleMatchesSystemOne())
         if not self.remove_unknown_perl_modules:
-            checks.append(custom_actions.AssertThereIsNoUnknownPerlCpanModules())
+            checks.append(common_actions.AssertThereIsNoUnknownPerlCpanModules("cloudlinux7to8"))
         if not self.disable_spamassasin_plugins:
             checks.append(common_actions.AssertSpamassassinAdditionalPluginsDisabled())
         if not self.allow_old_script_version and cloudlinux7to8.config.version:
