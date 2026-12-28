@@ -1,11 +1,9 @@
 # Copyright 2025. WebPros International GmbH. All rights reserved.
 
-import collections
 import os
 import subprocess
-import typing
 
-from pleskdistup.common import action, dist, files, log, version
+from pleskdistup.common import action, dist, log, version
 
 
 class AssertDistroIsCloudLinux8(action.CheckAction):
@@ -94,67 +92,6 @@ class AssertRedHatKernelInstalled(action.CheckAction):
             ], universal_newlines=True
         ).splitlines()
         return len(redhat_kernel_packages) > 0
-
-
-def _find_repo_files() -> typing.List[str]:
-    return files.find_files_case_insensitive("/etc/yum.repos.d", "*.repo")
-
-
-class AssertLocalRepositoryNotPresent(action.CheckAction):
-    def __init__(self):
-        self.name = "checking if the local repository is present"
-        self.description = """There are rpm repositories with local storage present. Leapp is not support such kind of repositories.
-\tPlease remove the local repositories to proceed the conversion. Files where locally stored repositories are defined:
-\t- {}
-"""
-
-    def _is_repo_with_local_storage(self, repo_file) -> bool:
-        with open(repo_file) as f:
-            repository_content = f.read()
-            return ("baseurl=file:" in repository_content or "baseurl = file:" in repository_content or
-                    "metalink=file:" in repository_content or "metalink = file:" in repository_content or
-                    "mirrorlist=file:" in repository_content or "mirrorlist = file:" in repository_content)
-
-    def _do_check(self) -> bool:
-        # CentOS-Media.repo is a special file which is created by default on CentOS 7. It contains a local repository
-        # but leapp allows it anyway. So we could skip it.
-        local_repositories_files = [
-            file for file in _find_repo_files()
-            if os.path.basename(file) != "CentOS-Media.repo" and self._is_repo_with_local_storage(file)
-        ]
-
-        if len(local_repositories_files) == 0:
-            return True
-
-        self.description = self.description.format("\n\t- ".join(local_repositories_files))
-        return False
-
-
-class AssertNoRepositoryDuplicates(action.CheckAction):
-    def __init__(self) -> None:
-        self.name = "checking if there are duplicate repositories"
-        self.description = """There are duplicate repositories present:
-\t- {}
-
-\tPlease remove duplicates to proceed the conversion.
-"""
-
-    def _do_check(self) -> bool:
-        repositories = []
-        repofiles = _find_repo_files()
-        for repofile in repofiles:
-            with open(repofile, "r") as f:
-                for line in f.readlines():
-                    line = line.strip()
-                    if line.startswith("[") and line.endswith("]"):
-                        repositories.append(line)
-
-        duplicates = [repository for repository, count in collections.Counter(repositories).items() if count > 1]
-        if len(duplicates) == 0:
-            return True
-
-        self.description = self.description.format("\n\t- ".join(duplicates))
-        return False
 
 
 class AssertPackagesUpToDate(action.CheckAction):
