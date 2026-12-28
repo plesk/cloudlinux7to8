@@ -277,7 +277,10 @@ class CloudLinux7to8Upgrader(DistUpgrader):
             common_actions.AssertLocalRepositoryNotPresent(),
             common_actions.AssertNoRepositoryDuplicates(),
             common_actions.AssertConfigurationConflictsResolved(["/etc/my.cnf"]),
-            custom_actions.AssertMariadbRepoAvailable(),
+            common_actions.AssertMariadbRepoAvailable(
+                custom_actions.MARIADB_VERSION_ON_ALMA,
+                custom_actions.KNOWN_MARIADB_REPO_FILES,
+            ),
             custom_actions.AssertModernPostgresRepositoryFilePresent(),
             common_actions.AssertNotInContainer(),
             common_actions.AssertPackagesUpToDate(),
