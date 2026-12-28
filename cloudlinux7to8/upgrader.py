@@ -305,7 +305,7 @@ class CloudLinux7to8Upgrader(DistUpgrader):
         ]
 
         if not self.upgrade_postgres_allowed:
-            checks.append(custom_actions.AssertOutdatedPostgresNotInstalled())
+            checks.append(common_actions.AssertOutdatedPostgresNotInstalled(custom_actions.ALMA8_POSTGRES_VERSION))
         else:
             checks.append(custom_actions.AssertPostgresLocaleMatchesSystemOne())
         if not self.remove_unknown_perl_modules:
