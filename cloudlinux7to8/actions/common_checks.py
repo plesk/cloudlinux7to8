@@ -2,7 +2,6 @@
 
 import collections
 import os
-import shutil
 import subprocess
 import typing
 
@@ -167,34 +166,3 @@ class AssertPackagesUpToDate(action.CheckAction):
         subprocess.check_call(["/usr/bin/yum", "clean", "all"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         checker = subprocess.run(["/usr/bin/yum", "check-update"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return checker.returncode == 0
-
-
-class AssertAvailableSpaceForLocation(action.CheckAction):
-    def __init__(self, location: str, required_space: int):
-        self.name = f"checking available space for {location}"
-        self.location = location
-        self.required_space = required_space
-        self.description = """There is insufficient disk space available. Leapp requires a minimum of {} of free space
-\ton the disk where the '{}' directory is located. Available space: {}.
-\tFree up enough disk space and try again.
-"""
-
-    def _huminize_size(self, size) -> str:
-        original = size
-        for unit in ("B", "KB", "MB", "GB", "TB"):
-            if size < 1024:
-                return f"{size:.2f} {unit}"
-            size /= 1024
-        return f"{original} B"
-
-    def _do_check(self) -> bool:
-        if not os.path.exists(self.location):
-            self.description = f"The leapp required location '{self.location}' does not exist. To proceed with the conversion, create the directory."
-            return False
-
-        available_space = shutil.disk_usage(self.location)[2]
-        if available_space >= self.required_space:
-            return True
-
-        self.description = self.description.format(self._huminize_size(self.required_space), self.location, self._huminize_size(available_space))
-        return False

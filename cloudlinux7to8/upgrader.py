@@ -151,7 +151,7 @@ class CloudLinux7to8Upgrader(DistUpgrader):
                 custom_actions.PatchLeappDebugNonAsciiPackager(),
                 common_actions.UpdatePlesk(),
                 custom_actions.PostgresReinstallModernPackage(),
-                custom_actions.FixNamedConfig(),
+                common_actions.FixNamedConfig(),
                 common_actions.DisablePleskSshBanner(),
                 custom_actions.FixSyslogLogrotateConfig(options.state_dir),
                 common_actions.SetMinDovecotDhParamSize(dhparam_size=2048),
@@ -176,7 +176,7 @@ class CloudLinux7to8Upgrader(DistUpgrader):
                 custom_actions.ReinstallConflictPackages(options.state_dir),
                 custom_actions.ReinstallMariadbConflictPackages(options.state_dir),
                 custom_actions.ReinstallPerlCpanModules(options.state_dir),
-                custom_actions.DisableSuspiciousKernelModules(),
+                common_actions.DisableSuspiciousKernelModules(),
                 common_actions.HandleUpdatedSpamassassinConfig(),
                 common_actions.DisableSelinuxDuringUpgrade(),
                 common_actions.RestoreMissingNginx(),
@@ -259,8 +259,8 @@ class CloudLinux7to8Upgrader(DistUpgrader):
         checks = [
             common_actions.AssertPleskVersionIsAvailable(),
             common_actions.AssertPleskInstallerNotInProgress(),
-            custom_actions.AssertAvailableSpaceForLocation("/var/lib", 5 * 1024 * 1024 * 1024),  # 5GB required minimum space to store packages
-            custom_actions.AssertAvailableSpaceForLocation("/boot", 100 * 1024 * 1024),  # 100M required minimum space to store bootloader
+            common_actions.AssertAvailableSpaceForLocation("/var/lib", 5 * 1024 * 1024 * 1024),  # 5GB required minimum space to store packages
+            common_actions.AssertAvailableSpaceForLocation("/boot", 100 * 1024 * 1024),  # 100M required minimum space to store bootloader
             common_actions.AssertMinPhpVersionInstalled(FIRST_SUPPORTED_BY_ALMA_8_PHP_VERSION),
             common_actions.AssertMinPhpVersionUsedByWebsites(FIRST_SUPPORTED_BY_ALMA_8_PHP_VERSION),
             common_actions.AssertMinPhpVersionUsedByCron(FIRST_SUPPORTED_BY_ALMA_8_PHP_VERSION),
