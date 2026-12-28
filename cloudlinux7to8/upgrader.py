@@ -267,7 +267,7 @@ class CloudLinux7to8Upgrader(DistUpgrader):
             common_actions.AssertOsVendorPhpUsedByWebsites(FIRST_SUPPORTED_BY_ALMA_8_PHP_VERSION),
             common_actions.AssertGrubInstalled(),
             common_actions.AssertNoMoreThenOneKernelNamedNIC(),
-            custom_actions.AssertRedHatKernelInstalled(),
+            common_actions.AssertRedHatKernelInstalled(),
             common_actions.AssertLastInstalledKernelInUse(),
             common_actions.AssertLocalRepositoryNotPresent(),
             common_actions.AssertNoRepositoryDuplicates(),
