@@ -8,36 +8,6 @@ from pleskdistup.common import action, files, leapp_configs, log, motd, packages
 BASE_REPO_PATHS = ["/etc/yum.repos.d/base.repo", "/etc/yum.repos.d/cloudlinux-base.repo"]
 
 
-class RemovingPleskConflictPackages(action.ActiveAction):
-    conflict_pkgs: typing.List[str]
-
-    def __init__(self) -> None:
-        self.name = "remove plesk conflict packages"
-        self.conflict_pkgs = [
-            "openssl11-libs",
-            "python36-PyYAML",
-            "GeoIP",
-            "psa-mod_proxy",
-        ]
-
-    def _prepare_action(self) -> action.ActionResult:
-        packages.remove_packages(rpm.filter_installed_packages(self.conflict_pkgs))
-        return action.ActionResult()
-
-    def _post_action(self) -> action.ActionResult:
-        return action.ActionResult()
-
-    def _revert_action(self) -> action.ActionResult:
-        packages.install_packages(self.conflict_pkgs)
-        return action.ActionResult()
-
-    def estimate_prepare_time(self) -> int:
-        return 2
-
-    def estimate_revert_time(self) -> int:
-        return 10
-
-
 class RemoveClnClientPackages(action.ActiveAction):
     """Remove the CLN client stack when CLN is not the channel serving packages.
 
