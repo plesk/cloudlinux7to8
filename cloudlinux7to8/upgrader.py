@@ -202,7 +202,7 @@ class CloudLinux7to8Upgrader(DistUpgrader):
             "Update databases": [
                 custom_actions.UpdateMariadbDatabase(),
                 custom_actions.UpdateModernMariadb(),
-                custom_actions.AddMysqlConnector(),
+                common_actions.AddMysqlConnector(),
             ],
             "Repositories handling": [
                 custom_actions.AdoptRepositories(),
