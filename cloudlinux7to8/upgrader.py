@@ -268,7 +268,7 @@ class CloudLinux7to8Upgrader(DistUpgrader):
             common_actions.AssertGrubInstalled(),
             custom_actions.AssertNoMoreThenOneKernelNamedNIC(),
             custom_actions.AssertRedHatKernelInstalled(),
-            custom_actions.AssertLastInstalledKernelInUse(),
+            common_actions.AssertLastInstalledKernelInUse(),
             common_actions.AssertLocalRepositoryNotPresent(),
             common_actions.AssertNoRepositoryDuplicates(),
             common_actions.AssertConfigurationConflictsResolved(["/etc/my.cnf"]),
