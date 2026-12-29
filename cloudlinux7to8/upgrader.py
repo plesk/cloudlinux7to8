@@ -32,6 +32,7 @@ class CloudLinux7to8Upgrader(DistUpgrader):
         self.allow_raid_devices = False
         self.remove_leapp_logs = False
         self.allow_old_script_version = False
+        self.allow_unavailable_plesk_version = False
 
     def __repr__(self) -> str:
         attrs = ", ".join(f"{k}={getattr(self, k)!r}" for k in (
@@ -262,7 +263,6 @@ class CloudLinux7to8Upgrader(DistUpgrader):
         FIRST_SUPPORTED_BY_ALMA_8_PHP_VERSION = "5.6"
         CLOUDLINUX8_AMAVIS_REQUIRED_RAM = int(1.5 * 1024 * 1024 * 1024)
         checks = [
-            common_actions.AssertPleskVersionIsAvailable(),
             common_actions.AssertPleskInstallerNotInProgress(),
             common_actions.AssertAvailableSpaceForLocation("/var/lib", 5 * 1024 * 1024 * 1024),  # 5GB required minimum space to store packages
             common_actions.AssertAvailableSpaceForLocation("/boot", 100 * 1024 * 1024),  # 100M required minimum space to store bootloader
@@ -314,6 +314,8 @@ class CloudLinux7to8Upgrader(DistUpgrader):
             checks.append(common_actions.AssertSpamassassinAdditionalPluginsDisabled())
         if not self.allow_old_script_version and cloudlinux7to8.config.version:
             checks.append(common_actions.AssertScriptVersionUpToDate("https://github.com/plesk/cloudlinux7to8", "cloudlinux7to8", version.DistupgradeToolVersion(cloudlinux7to8.config.version)))
+        if not self.allow_unavailable_plesk_version:
+            checks.append(common_actions.AssertPleskVersionIsAvailable())
 
         return checks
 
@@ -368,6 +370,9 @@ the log file.
                             help="Remove leapp logs after the conversion. By default, the logs are removed after the conversion.")
         parser.add_argument("--allow-old-script-version", action="store_true", dest="allow_old_script_version", default=False,
                             help="Allow to run the script with an old version. By default, the script checks for a new version on GitHub and does not allow to run with an old one.")
+        parser.add_argument("--allow-unavailable-plesk-version", action="store_true", dest="allow_unavailable_plesk_version", default=False,
+                            help="Skip the check that the installed Plesk version is published on autoinstall.plesk.com. "
+                                 "Use this to test the conversion with a Testing/in-progress Plesk build.")
         options = parser.parse_args(args)
 
         self.upgrade_postgres_allowed = options.upgrade_postgres_allowed
@@ -377,6 +382,7 @@ the log file.
         self.allow_raid_devices = options.allow_raid_devices
         self.remove_leapp_logs = options.remove_leapp_logs
         self.allow_old_script_version = options.allow_old_script_version
+        self.allow_unavailable_plesk_version = options.allow_unavailable_plesk_version
 
 
 class CloudLinux7to8Factory(DistUpgraderFactory):
